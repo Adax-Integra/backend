@@ -2,6 +2,7 @@ class ExternalProfileDTO {
   constructor({ profile, address }) {
     this.user_id = profile?.user_id ?? null;
     this.verification_status = profile?.verification_status ?? null;
+    this.is_active = profile ? profile.deleted_at === null : null;
     this.profile = profile
       ? {
           name: profile.name,
@@ -25,6 +26,7 @@ class ExternalProfileDTO {
     return {
       user_id: this.user_id,
       verification_status: this.verification_status,
+      is_active: this.is_active,
       profile: this.profile,
       address: this.address,
     };

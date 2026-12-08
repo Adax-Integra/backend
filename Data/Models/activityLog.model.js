@@ -132,6 +132,20 @@ class ActivityLogModel {
       throw new Error(error.message);
     }
   }
+
+  // actor_user_id has no ON DELETE CASCADE, so these entries go before the user
+  static async deleteByUser(userId, entityIds) {
+    const ids = [userId, ...entityIds].join(',');
+
+    const { error } = await supabase
+      .from('activity_log')
+      .delete()
+      .or(`actor_user_id.eq.${userId},entity_id.in.(${ids})`);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+  }
 }
 
 export default ActivityLogModel;
