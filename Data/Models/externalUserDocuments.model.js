@@ -199,6 +199,26 @@ class ExternalUserDocumentsModel {
 
     return (data ?? []).some((file) => file.name === fileName);
   }
+
+  static async removeUserFiles(userId) {
+    const paths = [];
+
+    for (const folder of Object.values(DOCUMENT_FOLDERS)) {
+      const { data, error } = await supabase.storage
+        .from(USER_DOCUMENTS_BUCKET)
+        .list(`${userId}/${folder}`);
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      for (const file of data ?? []) {
+        paths.push(`${userId}/${folder}/${file.name}`);
+      }
+    }
+
+    await ExternalUserDocumentsModel.removeFiles(paths);
+  }
 }
 
 export default ExternalUserDocumentsModel;

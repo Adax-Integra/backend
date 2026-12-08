@@ -276,6 +276,19 @@ class ExternalUserModel {
       limit: LIST_PAGE_SIZE,
     };
   }
+
+  static async findCaseIds(userId) {
+    const { data, error } = await supabase
+      .from('case')
+      .select('case_id, record!inner(user_id)')
+      .eq('record.user_id', userId);
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return (data ?? []).map((row) => row.case_id);
+  }
 }
 
 export default ExternalUserModel;

@@ -26,6 +26,7 @@ import UpdateCollaboratorProfileUseCase from '../../Domain/UseCases/updateCollab
 import GetExternalUserDocumentsUseCase from '../../Domain/UseCases/getExternalUserDocuments.usecase.js';
 import ExternalUserDocumentsDTO from '../DTOs/externalUserDocuments.dto.js';
 import ReviewVerificationUseCase from '../../Domain/UseCases/reviewVerification.usecase.js';
+import DeleteExternalUserUseCase from '../../Domain/UseCases/deleteExternalUser.usecase.js';
 import publicBaseUrl from '../../Data/Services/publicBaseUrl.helper.js';
 
 const listCollaboratorsUseCase = new ListCollaboratorsUseCase();
@@ -44,6 +45,7 @@ const listExternalUsersUseCase = new ListExternalUsersUseCase();
 const updateCollaboratorProfileUseCase = new UpdateCollaboratorProfileUseCase();
 const getExternalUserDocumentsUseCase = new GetExternalUserDocumentsUseCase();
 const reviewVerificationUseCase = new ReviewVerificationUseCase();
+const deleteExternalUserUseCase = new DeleteExternalUserUseCase();
 
 class InternalUserController {
   getAllCasesFromUser = async (req, res) => {
@@ -564,6 +566,36 @@ class InternalUserController {
         success: false,
         error: error.message,
         errors: error.details ?? null,
+      });
+    }
+  };
+
+  deleteExternalUser = async (req, res) => {
+    try {
+      const data = await deleteExternalUserUseCase.execute(
+        req.user.user_id,
+        req.params.userId
+      );
+
+      return res.status(200).json({
+        success: true,
+        data,
+      });
+    } catch (error) {
+      const status = error.status ?? 500;
+
+      if (status >= 500) {
+        console.error('Failed to delete external user: ', error);
+
+        return res.status(500).json({
+          success: false,
+          error: 'Unable to delete the external user',
+        });
+      }
+
+      return res.status(status).json({
+        success: false,
+        error: error.message,
       });
     }
   };

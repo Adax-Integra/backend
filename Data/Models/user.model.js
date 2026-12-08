@@ -144,6 +144,22 @@ class UserModel {
 
     return data;
   }
+
+  // Rows that point to the user are removed by ON DELETE CASCADE
+  static async deleteById(userId) {
+    const { data, error } = await supabase
+      .from(UserModel.TABLE)
+      .delete()
+      .eq('user_id', userId)
+      .select('user_id')
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    return data;
+  }
 }
 
 export default UserModel;
