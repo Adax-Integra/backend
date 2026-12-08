@@ -1135,6 +1135,43 @@ paths:
                 error: This email is already registered
                 errors: null
         '500': { $ref: '#/components/responses/InternalServerError' }
+    delete:
+      tags: [Internal Users]
+      summary: Delete an external user account and all of her data
+      description: Admin or internal staff. Deletes the account, her record, cases, documents, address, consents and activity log entries. Accounts that are not external users return 404.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: External user deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean, example: true }
+                  data:
+                    type: object
+                    properties:
+                      userId: { type: string, format: uuid }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: The caller is not an admin or internal user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: The user does not exist or is not an external user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                success: false
+                error: External user not found
+        '500': { $ref: '#/components/responses/InternalServerError' }
 
   /api/internal-users/external-users/{userId}/documents:
     parameters:
@@ -2367,6 +2404,9 @@ components:
       required: [user_id, profile, address]
       properties:
         user_id: { type: string, format: uuid }
+        is_active:
+          type: boolean
+          description: false when the external user deactivated her account. GET also returns deactivated accounts so they can be deleted.
         profile: { $ref: '#/components/schemas/ExternalProfile' }
         address: { $ref: '#/components/schemas/ExternalProfileAddress' }
     
