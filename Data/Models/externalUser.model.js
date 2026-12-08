@@ -165,15 +165,22 @@ class ExternalUserModel {
   }
 
   // G-07: profile columns the admin can see, without the password hash
-  static async findEditableProfileById(userId) {
-    const { data, error } = await supabase
+  static async findEditableProfileById(
+    userId,
+    { includeDeactivated = false } = {}
+  ) {
+    let query = supabase
       .from('user')
       .select(
-        'user_id, name, last_name, email, birth_date, phone, verification_status'
+        'user_id, name, last_name, email, birth_date, phone, verification_status, deleted_at'
       )
-      .eq('user_id', userId)
-      .is('deleted_at', null)
-      .maybeSingle();
+      .eq('user_id', userId);
+
+    if (!includeDeactivated) {
+      query = query.is('deleted_at', null);
+    }
+
+    const { data, error } = await query.maybeSingle();
 
     if (error) {
       throw new Error(error.message);
