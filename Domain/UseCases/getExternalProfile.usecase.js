@@ -23,7 +23,9 @@ class GetExternalProfileUseCase {
     }
 
     const [profile, address] = await Promise.all([
-      ExternalUserModel.findEditableProfileById(validUserId),
+      ExternalUserModel.findEditableProfileById(validUserId, {
+        includeDeactivated: true,
+      }),
       AddressModel.findByUserId(validUserId),
     ]);
 

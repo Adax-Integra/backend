@@ -58,6 +58,14 @@ router.patch(
   internalUserController.updateExternalProfile
 );
 
+// Admin or internal staff deletes an external user account and all of her data
+router.delete(
+  '/internal-users/external-users/:userId',
+  authMiddleware,
+  adminInternalOnly,
+  internalUserController.deleteExternalUser
+);
+
 // B-02 Admin or internal staff reviews an external user's identity verification
 router.patch(
   '/internal-users/external-users/:userId/verification',

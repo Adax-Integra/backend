@@ -56,6 +56,10 @@ const ACTIONS = {
     title: 'Baja de cuenta',
     verb: 'desactivó la cuenta de',
   },
+  delete_external_user: {
+    title: 'Eliminación de cuenta',
+    verb: 'eliminó la cuenta de',
+  },
   // G-04: the admin deactivates a collaborator account
   deactivate_collaborator: {
     title: 'Desactivación de colaboradora',
