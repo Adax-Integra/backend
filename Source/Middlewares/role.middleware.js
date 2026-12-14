@@ -15,6 +15,14 @@ export function adminInternalOnly(req, res, next) {
   });
 }
 
+// Staff, or the user acting on her own data (account self-deletion, App Store 5.1.1(v))
+export function adminInternalOrOwner(req, res, next) {
+  if (req.user.user_id === req.params.userId) {
+    return next();
+  }
+  return adminInternalOnly(req, res, next);
+}
+
 // Only allows the owner of the data to continue
 export function ownDataOnly(req, res, next) {
   // Checks if the requested user is the same user from the token

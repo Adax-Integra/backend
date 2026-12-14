@@ -3,6 +3,7 @@ import internalUserController from '../Controllers/internalUser.controller.js';
 import authMiddleware from '../Middlewares/auth.middleware.js';
 import {
   adminInternalOnly,
+  adminInternalOrOwner,
   adminOnly,
 } from '../Middlewares/role.middleware.js';
 import { createCaseLimiter } from '../Middlewares/rateLimit.middleware.js';
@@ -62,7 +63,7 @@ router.patch(
 router.delete(
   '/internal-users/external-users/:userId',
   authMiddleware,
-  adminInternalOnly,
+  adminInternalOrOwner,
   internalUserController.deleteExternalUser
 );
 
