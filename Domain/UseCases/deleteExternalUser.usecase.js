@@ -38,6 +38,11 @@ class DeleteExternalUserUseCase {
       throw notFoundError();
     }
 
+    // a self-deletion is not logged: the actor no longer exists (actor FK)
+    if (actorId === validUserId) {
+      return { userId: deleted.user_id };
+    }
+
     await logActivityUseCase.execute({
       actorId,
       action: "delete_external_user",
