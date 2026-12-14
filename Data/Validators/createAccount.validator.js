@@ -26,24 +26,36 @@ class CreateAccountValidator {
     // checks the email format and coverts it to lowercase
     const email = EmailValidator.validateEmail(body.email).toLowerCase();
 
-    const phone = RequiredStringValidator.validateRequiredString(
-      body.phone,
-      'phone'
-    );
+    // phone is optional (App Store guideline 5.1.1(v)): missing or empty means no phone
+    const hasPhone =
+      body.phone !== undefined && body.phone !== null && body.phone !== '';
+    let fullPhone = null;
 
-    // acepts extactly 10 digits, with no spaces, letters or symbols
-    if (!/^\d{10}$/.test(phone)) {
-      throw new Error('phone must contain exactly 10 digits.');
-    }
+    if (hasPhone) {
+      const phone = RequiredStringValidator.validateRequiredString(
+        body.phone,
+        'phone'
+      );
 
-    const countryCode = RequiredStringValidator.validateRequiredString(
-      body.country_code,
-      'country_code'
-    );
+      // acepts extactly 10 digits, with no spaces, letters or symbols
+      if (!/^\d{10}$/.test(phone)) {
+        throw new Error('phone must contain exactly 10 digits.');
+      }
 
-    // acepts a plus sign followed by 1 to 3 digits (e.g. +52)
-    if (!/^\+\d{1,3}$/.test(countryCode)) {
-      throw new Error('country_code must be a valid country code (e.g. +52).');
+      const countryCode = RequiredStringValidator.validateRequiredString(
+        body.country_code,
+        'country_code'
+      );
+
+      // acepts a plus sign followed by 1 to 3 digits (e.g. +52)
+      if (!/^\+\d{1,3}$/.test(countryCode)) {
+        throw new Error(
+          'country_code must be a valid country code (e.g. +52).'
+        );
+      }
+
+      // saves the phone with its country code (e.g. +524421234567)
+      fullPhone = `${countryCode}${phone}`;
     }
 
     // checks that the passwords is text and has at least 8 characters
@@ -67,8 +79,7 @@ class CreateAccountValidator {
       name,
       lastName,
       email,
-      // saves the phone with its country code (e.g. +524421234567)
-      phone: `${countryCode}${phone}`,
+      phone: fullPhone,
       password: body.password,
     };
   }
